@@ -1,13 +1,7 @@
 package com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.mapper;
 
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.ConfirmReservationCommand;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.CreateReservationCommand;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.ReservationProcess;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneCommand;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.ConfirmReservationRequest;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.CreateReservationRequest;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.ReservationResponse;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.SubmitPhoneRequest;
+import com.ndonozo.servicioturnosreservas.reservation.domain.model.*;
+import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.*;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -28,5 +22,21 @@ public class ReservationDtoMapper {
     // El holdId no sale: es un identificador interno de la cátedra (ADR-0008).
     public ReservationResponse toResponse(ReservationProcess process) {
         return new ReservationResponse(process.reservationProcessId(), process.status().name(), process.expiresAt());
+    }
+
+    public ListReservationQuery toQuery(long userId, ReservationListRequest request) {
+        return new ListReservationQuery(userId, request.status(), request.page(), request.size());
+    }
+
+    public ReservationPageResponse toResponse(AppointmentPage page) {
+        return new ReservationPageResponse(page.items().stream().map(this::toItem).toList(), page.page(), page.size(),
+                page.totalElements());
+    }
+
+    private ReservationItemResponse toItem(Appointment appointment) {
+        return new ReservationItemResponse(appointment.reservationId(), appointment.reservationProcessId(),
+                appointment.appointmentDate(), appointment.startTime(), appointment.endTime(), appointment.professionalId(),
+                appointment.professionalFirstName(), appointment.professionalLastName(), appointment.status(),
+                appointment.createdAt(), appointment.confirmedAt(), appointment.cancelledAt());
     }
 }

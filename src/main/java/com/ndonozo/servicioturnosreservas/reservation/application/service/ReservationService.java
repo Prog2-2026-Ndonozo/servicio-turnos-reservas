@@ -11,22 +11,8 @@ import com.ndonozo.servicioturnosreservas.reservation.application.exception.Hold
 import com.ndonozo.servicioturnosreservas.reservation.application.exception.InvalidPhoneNumberException;
 import com.ndonozo.servicioturnosreservas.reservation.application.exception.InvalidReservationStateException;
 import com.ndonozo.servicioturnosreservas.reservation.application.exception.ReservationNotFoundException;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentResultEvent;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentResultOutcome;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.ConfirmReservationCommand;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.ConfirmReservationResult;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.CreateReservationCommand;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.CreateReservationResult;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.PhoneRequestResult;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.PhoneRequestedEvent;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.ReservationProcess;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneCommand;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneResult;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.ConfirmReservationUseCase;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.CreateReservationUseCase;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.HandleAppointmentResultUseCase;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.HandlePhoneRequestedUseCase;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.SubmitPhoneUseCase;
+import com.ndonozo.servicioturnosreservas.reservation.domain.model.*;
+import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +25,7 @@ public class ReservationService {
     private final HandlePhoneRequestedUseCase handlePhoneRequested;
     private final SubmitPhoneUseCase submitPhone;
     private final HandleAppointmentResultUseCase handleAppointmentResult;
+    private final ListMyReservationsUseCase listMyReservations;
 
     public ReservationProcess createReservation(CreateReservationCommand command) {
         return switch (createReservation.createReservation(command)) {
@@ -100,4 +87,13 @@ public class ReservationService {
     public AppointmentResultOutcome handleAppointmentResult(AppointmentResultEvent event) {
         return handleAppointmentResult.handleResult(event);
     }
+
+    // No traduce resultados: los fallos de la cátedra salen como excepciones de integración y el handler los convierte.
+    public AppointmentPage listMyReservations(ListReservationQuery query) {
+        return listMyReservations.listMyReservations(query);
+    }
+
+
+
+
 }

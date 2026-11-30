@@ -25,7 +25,10 @@ import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneCo
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneResult;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.ConfirmReservationUseCase;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.CreateReservationUseCase;
+import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentPage;
+import com.ndonozo.servicioturnosreservas.reservation.domain.model.ListReservationQuery;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.HandleAppointmentResultUseCase;
+import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.ListMyReservationsUseCase;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.HandlePhoneRequestedUseCase;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.SubmitPhoneUseCase;
 import org.junit.jupiter.api.Test;
@@ -67,8 +70,21 @@ class ReservationServiceTest {
     @Mock
     private HandleAppointmentResultUseCase resultUseCase;
 
+    @Mock
+    private ListMyReservationsUseCase listUseCase;
+
     private ReservationService service() {
-        return new ReservationService(useCase, confirmUseCase, phoneUseCase, submitPhoneUseCase, resultUseCase);
+        return new ReservationService(useCase, confirmUseCase, phoneUseCase, submitPhoneUseCase, resultUseCase,
+                listUseCase);
+    }
+
+    @Test
+    void listar_las_reservas_devuelve_la_pagina_del_caso_de_uso_sin_traducirla() {
+        ListReservationQuery consulta = new ListReservationQuery(7, null, 0, 20);
+        AppointmentPage pagina = new AppointmentPage(java.util.List.of(), 0, 20, 0);
+        when(listUseCase.listMyReservations(consulta)).thenReturn(pagina);
+
+        assertThat(service().listMyReservations(consulta)).isSameAs(pagina);
     }
 
     @Test

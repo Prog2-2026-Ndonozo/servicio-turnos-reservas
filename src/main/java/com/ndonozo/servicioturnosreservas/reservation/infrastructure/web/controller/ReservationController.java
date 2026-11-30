@@ -1,26 +1,19 @@
 package com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.controller;
 
 import com.ndonozo.servicioturnosreservas.reservation.application.service.ReservationService;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.ConfirmReservationRequest;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.CreateReservationRequest;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.ReservationResponse;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.SubmitPhoneRequest;
+import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.dto.*;
 import com.ndonozo.servicioturnosreservas.reservation.infrastructure.web.mapper.ReservationDtoMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
@@ -96,5 +89,20 @@ public class ReservationController {
             return uid.longValue();
         }
         throw new InsufficientAuthenticationException("El token no trae el identificador del usuario");
+    }
+
+
+    @Operation(summary = "Lista las reservas del usuario",
+            description = "Devuelve solo las reservas del usuario autenticado, de la más reciente a la más antigua, con los datos "
+                    + "que registra la cátedra. Un turno que todavía está retenido sin confirmar o que ya venció no aparece: "
+                    + "la cátedra no lo registra como reserva. No incluye el teléfono del paciente. Todos los parámetros son opcionales.")
+    @ApiResponse(responseCode = "200", description = "Página de reservas; la lista puede estar vacía")
+    @ApiResponse(responseCode = "400", description = "Parámetro inválido (VALIDATION_ERROR)")
+    @ApiResponse(responseCode = "401", description = "Token ausente, inválido o vencido (UNAUTHENTICATED)")
+    @ApiResponse(responseCode = "502", description = "Error de integración con la cátedra (CATEDRA_ERROR)")
+    @ApiResponse(responseCode = "503", description = "La cátedra no está disponible (CATEDRA_UNAVAILABLE)")
+    @GetMapping("/reservations")
+    public ReservationPageResponse list(@AuthenticationPrincipal Jwt jwt, @Valid @ParameterObject ReservationListRequest request) {
+        return mapper.toResponse(reservationService.listMyReservations(mapper.toQuery(userId(jwt), request)));
     }
 }
