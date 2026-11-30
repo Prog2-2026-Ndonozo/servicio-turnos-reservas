@@ -2,7 +2,9 @@ package com.ndonozo.servicioturnosreservas.reservation.domain.ports.out;
 
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.ReservationProcess;
 
+import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -17,4 +19,7 @@ public interface ReservationProcessRepository {
     Optional<ReservationProcess> findByReservationProcessIdAndUserId(String reservationProcessId, long userId);
 
     Set<String> findOwnedProcessIds(long userId, Collection<String> reservationProcessIds);
+
+    /** Procesos abiertos (ver {@code ReservationStatus.isOpen}) cuyo vencimiento es anterior a {@code cutoff}, los más viejos primero y hasta {@code limit}. */
+    List<ReservationProcess> findOpenExpiredBefore(Instant cutoff, int limit);
 }

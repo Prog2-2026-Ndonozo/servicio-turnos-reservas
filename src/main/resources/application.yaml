@@ -56,4 +56,8 @@ app:
     kafka:
       appointment-actions-topic: ${CATEDRA_KAFKA_APPOINTMENT_ACTIONS_TOPIC}
       appointment-phone-topic: ${CATEDRA_KAFKA_APPOINTMENT_PHONE_TOPIC}
+  reconciliation:
+    # Barrido de procesos vencidos (ADR-0014): al arrancar y cada intervalo.
+    enabled: ${RECONCILIATION_ENABLED:true}
+    interval: ${RECONCILIATION_INTERVAL:PT5M}
   business-time-zone: ${BUSINESS_TIME_ZONE:America/Argentina/Buenos_Aires}
