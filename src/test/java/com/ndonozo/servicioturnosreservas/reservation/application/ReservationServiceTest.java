@@ -14,6 +14,8 @@ import com.ndonozo.servicioturnosreservas.reservation.application.exception.Slot
 import com.ndonozo.servicioturnosreservas.reservation.application.service.ReservationService;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentResultEvent;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentResultOutcome;
+import com.ndonozo.servicioturnosreservas.reservation.domain.model.CancelReservationCommand;
+import com.ndonozo.servicioturnosreservas.reservation.domain.model.CancelReservationResult;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.ConfirmReservationCommand;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.ConfirmReservationResult;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.CreateReservationCommand;
@@ -23,6 +25,7 @@ import com.ndonozo.servicioturnosreservas.reservation.domain.model.PhoneRequeste
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.ReservationProcess;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneCommand;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneResult;
+import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.CancelReservationUseCase;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.ConfirmReservationUseCase;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.CreateReservationUseCase;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentPage;
@@ -73,9 +76,12 @@ class ReservationServiceTest {
     @Mock
     private ListMyReservationsUseCase listUseCase;
 
+    @Mock
+    private CancelReservationUseCase cancelUseCase;
+
     private ReservationService service() {
         return new ReservationService(useCase, confirmUseCase, phoneUseCase, submitPhoneUseCase, resultUseCase,
-                listUseCase);
+                listUseCase, cancelUseCase);
     }
 
     @Test
@@ -161,6 +167,25 @@ class ReservationServiceTest {
                 .hasMessageContaining("todavía no pidió");
         assertThatThrownBy(() -> service().submitPhone(ENVIAR_TELEFONO)).isInstanceOf(HoldExpiredException.class);
         assertThatThrownBy(() -> service().submitPhone(ENVIAR_TELEFONO)).isInstanceOf(InvalidPhoneNumberException.class);
+    }
+
+    private static final CancelReservationCommand CANCELAR = new CancelReservationCommand(7, "process-1", "motivo");
+
+    @Test
+    void cancelar_devuelve_el_proceso_cancelado() {
+        ReservationProcess proceso = ReservationProcess.builder().reservationProcessId("process-1").build();
+        when(cancelUseCase.cancelReservation(CANCELAR)).thenReturn(new CancelReservationResult.Cancelled(proceso));
+
+        assertThat(service().cancelReservation(CANCELAR)).isSameAs(proceso);
+    }
+
+    @Test
+    void cancelar_traduce_cada_resultado_que_no_es_exito_a_su_excepcion() {
+        when(cancelUseCase.cancelReservation(CANCELAR)).thenReturn(
+                new CancelReservationResult.NotFound(), new CancelReservationResult.InvalidState());
+
+        assertThatThrownBy(() -> service().cancelReservation(CANCELAR)).isInstanceOf(ReservationNotFoundException.class);
+        assertThatThrownBy(() -> service().cancelReservation(CANCELAR)).isInstanceOf(InvalidReservationStateException.class);
     }
 
     @Test

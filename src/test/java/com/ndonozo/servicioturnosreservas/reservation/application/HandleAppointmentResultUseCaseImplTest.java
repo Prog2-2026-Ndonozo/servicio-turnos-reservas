@@ -44,6 +44,7 @@ class HandleAppointmentResultUseCaseImplTest {
             new AppointmentResultEvent.Rejected("evt-1", "process-1", "hold-1", "INVALID_PHONE_NUMBER", NUEVO_VENCIMIENTO);
     private static final AppointmentResultEvent VENCIDO = new AppointmentResultEvent.Expired("evt-1", "process-1", "hold-1");
     private static final AppointmentResultEvent INVALIDO = new AppointmentResultEvent.Invalid("evt-1", "process-1", "hold-1");
+    private static final AppointmentResultEvent CANCELADO = new AppointmentResultEvent.Cancelled("evt-1", "process-1", "hold-1");
 
     @Mock
     private ProcessedEventRepository processedEvents;
@@ -140,6 +141,48 @@ class HandleAppointmentResultUseCaseImplTest {
             assertThat(guardado().status()).as(estado.name()).isEqualTo(ReservationStatus.FAILED);
             assertThat(resultado).isInstanceOf(AppointmentResultOutcome.Applied.class);
         }
+    }
+
+    @Test
+    void la_cancelacion_pasa_CONFIRMED_a_CANCELLED_y_conserva_el_reservationId() {
+        primeraVez(proceso(ReservationStatus.CONFIRMED).toBuilder().reservationId(8251L).build());
+        guardaLoRecibido();
+
+        AppointmentResultOutcome resultado = useCase().handleResult(CANCELADO);
+
+        assertThat(guardado().status()).isEqualTo(ReservationStatus.CANCELLED);
+        assertThat(guardado().reservationId()).isEqualTo(8251L);
+        assertThat(guardado().lastModifiedDate()).isEqualTo(AHORA);
+        assertThat(resultado).isInstanceOf(AppointmentResultOutcome.Applied.class);
+    }
+
+    @Test
+    void la_cancelacion_solo_actua_sobre_CONFIRMED_ya_cancelada_o_en_otro_estado_no_hace_nada() {
+        for (ReservationStatus estado : EnumSet.complementOf(EnumSet.of(ReservationStatus.CONFIRMED))) {
+            org.mockito.Mockito.reset(repository, processedEvents);
+            primeraVez(proceso(estado));
+
+            assertThat(useCase().handleResult(CANCELADO)).as(estado.name()).isInstanceOf(AppointmentResultOutcome.NotApplicable.class);
+            verify(repository, never()).save(any());
+        }
+    }
+
+    @Test
+    void una_cancelacion_repetida_es_duplicado_y_no_toca_nada() {
+        when(processedEvents.markProcessed("evt-1", AHORA)).thenReturn(false);
+
+        assertThat(useCase().handleResult(CANCELADO)).isInstanceOf(AppointmentResultOutcome.Duplicate.class);
+
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void una_cancelacion_con_otro_holdId_se_descarta() {
+        primeraVez(proceso(ReservationStatus.CONFIRMED));
+
+        assertThat(useCase().handleResult(new AppointmentResultEvent.Cancelled("evt-1", "process-1", "otro-hold")))
+                .isInstanceOf(AppointmentResultOutcome.HoldMismatch.class);
+        verify(repository, never()).save(any());
     }
 
     @Test

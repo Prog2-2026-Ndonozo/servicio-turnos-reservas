@@ -67,8 +67,8 @@ class AppointmentActionsListenerTest {
     }
 
     @Test
-    void la_cancelacion_y_los_tipos_desconocidos_se_ignoran() {
-        for (String tipo : new String[]{"AppointmentCancelled", "Desconocido"}) {
+    void los_tipos_desconocidos_se_ignoran() {
+        for (String tipo : new String[]{"Desconocido"}) {
             listener().onMessage(PEDIDO.replace("AdditionalInformationRequested", tipo));
         }
         listener().onMessage("{\"eventId\":\"x\"}");
@@ -127,6 +127,22 @@ class AppointmentActionsListenerTest {
 
         verify(service).handleAppointmentResult(new AppointmentResultEvent.Expired("process-event-7d12", "process-a92b47d0", "hold-6c0c2f41"));
         verify(service).handleAppointmentResult(new AppointmentResultEvent.Invalid("process-event-7d13", "process-a92b47d0", "hold-6c0c2f41"));
+    }
+
+    @Test
+    void la_cancelacion_llega_a_la_fachada_con_los_identificadores() {
+        when(service.handleAppointmentResult(any())).thenReturn(new AppointmentResultOutcome.Duplicate());
+
+        listener().onMessage(resultado("AppointmentCancelled", "cancel-event-7d14", "\"status\":\"CANCELLED\",\"reason\":null"));
+
+        verify(service).handleAppointmentResult(new AppointmentResultEvent.Cancelled("cancel-event-7d14", "process-a92b47d0", "hold-6c0c2f41"));
+    }
+
+    @Test
+    void una_cancelacion_sin_identificadores_se_descarta() {
+        listener().onMessage(resultado("AppointmentCancelled", " ", "\"status\":\"CANCELLED\""));
+
+        verifyNoInteractions(service);
     }
 
     @Test
