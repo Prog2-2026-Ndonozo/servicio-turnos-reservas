@@ -21,4 +21,6 @@ public sealed interface AppointmentResultEvent {
     record Expired(String eventId, String reservationProcessId, String holdId) implements AppointmentResultEvent {}
 
     record Invalid(String eventId, String reservationProcessId, String holdId) implements AppointmentResultEvent {}
+
+    record Cancelled(String eventId, String reservationProcessId, String holdId) implements AppointmentResultEvent{}
 }

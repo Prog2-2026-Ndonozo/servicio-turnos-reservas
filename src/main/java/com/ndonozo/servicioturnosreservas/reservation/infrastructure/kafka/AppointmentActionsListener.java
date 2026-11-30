@@ -16,6 +16,8 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 
+
+
 /**
  * Adaptador de entrada: el topic de acciones trae pedidos y resultados de reserva. El mensaje llega como texto, se
  * parsea acá y lo ilegible o ajeno se descarta; lo operativo (base caída, choque de versión) se deja propagar para que
@@ -32,6 +34,7 @@ public class AppointmentActionsListener {
     static final String REJECTED = "AdditionalInformationRejected";
     static final String EXPIRED = "AppointmentProcessExpired";
     static final String INVALID = "AppointmentProcessInvalid";
+    static final String CANCELLED = "AppointmentCancelled";
     private static final int MAX_REASON_LENGTH = 100;
 
     private final JsonMapper jsonMapper;
@@ -52,7 +55,7 @@ public class AppointmentActionsListener {
         }
         switch (message.eventType()) {
             case PHONE_REQUESTED -> onPhoneRequested(message);
-            case CONFIRMED, REJECTED, EXPIRED, INVALID -> onResult(message);
+            case CONFIRMED, REJECTED, EXPIRED, INVALID, CANCELLED -> onResult(message);
             // La cancelación (I §15.10) y los tipos desconocidos no cambian el proceso de reserva.
             default -> log.debug("Evento {} ignorado (eventId={})", message.eventType(), message.eventId());
         }
@@ -96,6 +99,7 @@ public class AppointmentActionsListener {
                     message.eventType(), message.eventId(), message.reservationProcessId());
             case AppointmentResultOutcome.NotApplicable notApplicable -> log.info("{} sin efecto: el proceso no estaba en un estado que lo admita (eventId={})",
                     message.eventType(), message.eventId());
+
         }
     }
 
@@ -114,6 +118,8 @@ public class AppointmentActionsListener {
                     parseInstant(message.expiresAt()));
             case EXPIRED -> new AppointmentResultEvent.Expired(id, process, hold);
             case INVALID -> new AppointmentResultEvent.Invalid(id, process, hold);
+
+            case CANCELLED -> new AppointmentResultEvent.Cancelled(id,process,hold);
             default -> null;
         };
     }

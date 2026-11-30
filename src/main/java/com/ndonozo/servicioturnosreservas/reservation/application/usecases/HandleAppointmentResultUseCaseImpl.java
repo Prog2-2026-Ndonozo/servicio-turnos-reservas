@@ -23,6 +23,7 @@ import java.time.Instant;
  *   <li>Rejected (teléfono rechazado): vuelve a WAITING_FOR_PHONE, con el motivo y el nuevo vencimiento.</li>
  *   <li>Expired: pasa a EXPIRED.</li>
  *   <li>Invalid: pasa a FAILED.</li>
+ *   <li>Cancelled (I §15.10): CONFIRMED pasa a CANCELLED; si ya estaba cancelada, no hace nada.</li>
  * </ul>
  * Un estado final (CONFIRMED, EXPIRED, FAILED, CANCELLED) nunca retrocede, aunque el evento llegue tarde o repetido.
  */
@@ -74,6 +75,10 @@ public class HandleAppointmentResultUseCaseImpl implements HandleAppointmentResu
             // Inválido: pasa a FAILED, con la misma condición.
             case AppointmentResultEvent.Invalid invalid -> process.status().canTransitionTo(ReservationStatus.FAILED)
                     ? applied(process.transitionTo(ReservationStatus.FAILED, now))
+                    : new AppointmentResultOutcome.NotApplicable();
+
+            case AppointmentResultEvent.Cancelled cancelled->process.status().canTransitionTo(ReservationStatus.CANCELLED)
+                    ? applied(process.transitionTo(ReservationStatus.CANCELLED, now))
                     : new AppointmentResultOutcome.NotApplicable();
         };
     }

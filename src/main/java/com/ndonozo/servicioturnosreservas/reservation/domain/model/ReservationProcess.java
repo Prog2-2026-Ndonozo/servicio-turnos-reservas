@@ -38,7 +38,7 @@ public record ReservationProcess(
         return toBuilder().phoneRequestEventId(eventId).lastModifiedDate(now).build();
     }
 
-    /** La cátedra confirmó la reserva: guarda su identificador, necesario para cancelarla (T11). */
+    /** La cátedra confirmó la reserva: guarda su identificador, que se devuelve al cancelarla (la cátedra cancela por reservationProcessId). */
     public ReservationProcess confirmedAs(long reservationId, Instant now) {
         return transitionTo(ReservationStatus.CONFIRMED, now).toBuilder().reservationId(reservationId).build();
     }

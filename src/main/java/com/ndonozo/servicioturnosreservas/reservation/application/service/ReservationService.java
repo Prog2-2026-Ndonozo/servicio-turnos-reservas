@@ -11,22 +11,8 @@ import com.ndonozo.servicioturnosreservas.reservation.application.exception.Hold
 import com.ndonozo.servicioturnosreservas.reservation.application.exception.InvalidPhoneNumberException;
 import com.ndonozo.servicioturnosreservas.reservation.application.exception.InvalidReservationStateException;
 import com.ndonozo.servicioturnosreservas.reservation.application.exception.ReservationNotFoundException;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentResultEvent;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentResultOutcome;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.ConfirmReservationCommand;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.ConfirmReservationResult;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.CreateReservationCommand;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.CreateReservationResult;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.PhoneRequestResult;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.PhoneRequestedEvent;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.ReservationProcess;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneCommand;
-import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneResult;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.ConfirmReservationUseCase;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.CreateReservationUseCase;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.HandleAppointmentResultUseCase;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.HandlePhoneRequestedUseCase;
-import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.SubmitPhoneUseCase;
+import com.ndonozo.servicioturnosreservas.reservation.domain.model.*;
+import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +25,8 @@ public class ReservationService {
     private final HandlePhoneRequestedUseCase handlePhoneRequested;
     private final SubmitPhoneUseCase submitPhone;
     private final HandleAppointmentResultUseCase handleAppointmentResult;
+    private final ListMyReservationsUseCase listMyReservations;
+    private final CancelReservationUseCase cancelReservation;
 
     public ReservationProcess createReservation(CreateReservationCommand command) {
         return switch (createReservation.createReservation(command)) {
@@ -91,6 +79,14 @@ public class ReservationService {
         };
     }
 
+    public ReservationProcess cancelReservation(CancelReservationCommand command){
+        return switch (cancelReservation.cancelReservation(command)){
+            case CancelReservationResult.Cancelled cancelled -> cancelled.process();
+            case CancelReservationResult.NotFound notfound -> throw new ReservationNotFoundException("No existe la reserva " + command.reservationProcessId() );
+            case CancelReservationResult.InvalidState invalidState -> throw new InvalidReservationStateException("Solo se puede cancelar una reserva confirmada");
+        };
+    }
+
     /** Lo llama el listener de Kafka, que no es HTTP: devuelve el resultado para que lo registre en el log. */
     public PhoneRequestResult handlePhoneRequested(PhoneRequestedEvent event) {
         return handlePhoneRequested.handlePhoneRequested(event);
@@ -100,4 +96,13 @@ public class ReservationService {
     public AppointmentResultOutcome handleAppointmentResult(AppointmentResultEvent event) {
         return handleAppointmentResult.handleResult(event);
     }
+
+    // No traduce resultados: los fallos de la cátedra salen como excepciones de integración y el handler los convierte.
+    public AppointmentPage listMyReservations(ListReservationQuery query) {
+        return listMyReservations.listMyReservations(query);
+    }
+
+
+
+
 }
