@@ -91,14 +91,20 @@ JWT técnico) ya no tienen fecha propia: se hacen antes de la entrega, priorizan
 ## Milestone 4 — Consulta, cancelación y robustez
 
 ### T10 feat: consultar las reservas propias `[feature]` (E §5.13, I §11)
-- [ ] Listar solo las del usuario (la API de la cátedra devuelve las de toda la cuenta técnica)
+- [x] Listar solo las del usuario (la API de la cátedra devuelve las de toda la cuenta técnica)
+- [x] `GET /api/reservations` (`status`, `page`, `size`): pedir a la cátedra con `externalPatientId=user-<id>` y cruzar con `reservation_process` (ADR-0012)
+- [x] Respuesta sin `patientPhone`; tests de aislamiento entre usuarios y del cruce con la base
 
 ### T11 feat: cancelar una reserva propia confirmada `[feature]` (E §5.14, I §12, I §15.10)
-- [ ] Cancelación idempotente; rechazo si la reserva es de otro usuario
+- [x] `POST /api/reservations/{id}/cancel`: primero la cátedra (`POST /api/appointments/{reservationProcessId}/cancel`) y después guardar `CANCELLED`; idempotente; rechazo si la reserva es de otro usuario (ADR-0013)
+- [x] Procesar `AppointmentCancelled` (I §15.10): `CONFIRMED` pasa a `CANCELLED`; duplicados y estados que no lo admiten, sin efecto
+- [x] Tests: caso de uso, cliente contra la cátedra simulada, contrato REST, evento y aislamiento entre usuarios
 
 ### T12 feat: robustez y recuperación `[feature]` (E §8, I §18)
-- [ ] Vencimiento de holds y procesos; recuperar procesos pendientes tras un reinicio reconciliando por REST
-- [ ] Reintentos limitados y observables; no iniciar operaciones si el catálogo no responde
+- [ ] Barrido de procesos vencidos (al arrancar y cada 5 min): reconciliar con la cátedra y pasar a `EXPIRED`, `CONFIRMED` o `FAILED`; si la cátedra no responde, reintentar en el ciclo siguiente (ADR-0014)
+- [ ] Reintentos limitados y observables (resumen por ciclo y `WARN` por discrepancia); un estado final no se toca
+- [ ] No iniciar operaciones si el catálogo no responde: ya resuelto en T7 (503); falta el test que muestre que confirmar, teléfono y cancelar siguen funcionando
+- [ ] Tests: caso de uso, consulta a la base, disparador y contra PostgreSQL con la cátedra simulada
 
 ## Milestone 5 — Seguridad y cierre
 

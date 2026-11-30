@@ -6,6 +6,13 @@ import java.util.Set;
 public enum ReservationStatus {
     HELD, WAITING_FOR_PHONE, PHONE_SUBMITTED, CONFIRMED, CANCELLED, EXPIRED, FAILED;
 
+
+    // El proceso todavia espera algo y el vencimiento no alcanza. Confirmed no esta abierto aunque admita CANCELLED
+    // una reserva confirmada no vence ni falla
+    public boolean isOpen(){
+        return this == HELD || this == WAITING_FOR_PHONE || this == PHONE_SUBMITTED;
+    }
+
     public boolean canTransitionTo(ReservationStatus target) {
         return allowedTargets().contains(target);
     }
