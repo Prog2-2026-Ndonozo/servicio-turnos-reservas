@@ -3,10 +3,10 @@ package com.ndonozo.servicioturnosreservas.reservation.infrastructure.catedrares
 import com.ndonozo.servicioturnosreservas.reservation.application.exception.CatedraIntegrationException;
 import com.ndonozo.servicioturnosreservas.reservation.application.exception.CatedraUnavailableException;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentStatus;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.catedrarest.dto.AppointmentListResponse;
-import com.ndonozo.servicioturnosreservas.reservation.infrastructure.catedrarest.dto.AppointmentResponse;
+import com.ndonozo.servicioturnosreservas.reservation.infrastructure.catedrarest.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -17,10 +17,12 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
+
 @Component
 @RequiredArgsConstructor
 public class CatedraAppointmentRestClient {
     private static final String TOTAL_COUNT = "X-Total-Count";
+    private static final String NOT_CANCELLABLE= "RESERVATION_NOT_CANCELLABLE";
 
     // Bean compartido de config/: ya lleva la URL base, los tiempos de espera y el JWT técnico.
     private final RestClient restClient;
@@ -69,4 +71,45 @@ public class CatedraAppointmentRestClient {
             throw new CatedraIntegrationException("La cátedra respondió sin un X-Total-Count válido");
         }
     }
+
+    public CancelAppointmentResponse cancel(String reservationProcessId, CancelAppointmentRequest request){
+        try{
+            CancelAppointmentResponse body = restClient.post().uri("/api/appointments/{reservationProcessId}/cancel", reservationProcessId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .body(CancelAppointmentResponse.class);
+            if (body == null || !"CANCELLED".equals(body.status())){
+                throw new CatedraIntegrationException("La catedra respondio una cancelacion vacia o en otro estado");
+            }
+            return body;
+        } catch (HttpClientErrorException e) {
+            String code = problemCode(e);
+            if (NOT_CANCELLABLE.equals(code)) {
+                throw new CatedraAppointmentNotCancellableException();
+            }
+            throw new CatedraIntegrationException("La cátedra respondió HTTP " + e.getStatusCode().value()
+                    + (code == null ? "" : " (" + code + ")") + " al cancelar", e);
+        } catch (HttpServerErrorException e) {
+            throw new CatedraUnavailableException("La cátedra respondió HTTP " + e.getStatusCode().value(), e);
+        } catch (ResourceAccessException e) {
+            // Sin conexión o tiempo de espera agotado: no se sabe si la cancelación se hizo.
+            throw new CatedraUnavailableException("No se pudo hablar con la cátedra: " + e.getMessage(), e);
+        } catch (RestClientException e) {
+            throw new CatedraIntegrationException("No se pudo leer la respuesta de la cátedra", e);
+        }
+    }
+    private static String problemCode(HttpClientErrorException e){
+        try {
+            CatedraProblem problem = e.getResponseBodyAs(CatedraProblem.class);
+            return problem == null ? null : problem.code();
+
+        }catch(RuntimeException ignorend){
+            return null;
+        }
+    }
+
+
+
+
 }

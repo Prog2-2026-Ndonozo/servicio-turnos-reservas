@@ -26,6 +26,7 @@ public class ReservationService {
     private final SubmitPhoneUseCase submitPhone;
     private final HandleAppointmentResultUseCase handleAppointmentResult;
     private final ListMyReservationsUseCase listMyReservations;
+    private final CancelReservationUseCase cancelReservation;
 
     public ReservationProcess createReservation(CreateReservationCommand command) {
         return switch (createReservation.createReservation(command)) {
@@ -75,6 +76,14 @@ public class ReservationService {
                     throw new HoldExpiredException("El turno retenido venció: hay que empezar de nuevo");
             case SubmitPhoneResult.InvalidPhone invalidPhone ->
                     throw new InvalidPhoneNumberException("El teléfono no es válido: debe tener entre 7 y 15 dígitos y puede empezar con +");
+        };
+    }
+
+    public ReservationProcess cancelReservation(CancelReservationCommand command){
+        return switch (cancelReservation.cancelReservation(command)){
+            case CancelReservationResult.Cancelled cancelled -> cancelled.process();
+            case CancelReservationResult.NotFound notfound -> throw new ReservationNotFoundException("No existe la reserva " + command.reservationProcessId() );
+            case CancelReservationResult.InvalidState invalidState -> throw new InvalidReservationStateException("Solo se puede cancelar una reserva confirmada");
         };
     }
 

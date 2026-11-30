@@ -39,4 +39,12 @@ public class ReservationDtoMapper {
                 appointment.professionalFirstName(), appointment.professionalLastName(), appointment.status(),
                 appointment.createdAt(), appointment.confirmedAt(), appointment.cancelledAt());
     }
+    public CancelReservationCommand toCommand(long userId, String reservationProcessId, CancelReservationRequest request) {
+        String reason = request == null || request.reason() == null ? null : request.reason().strip();
+        return new CancelReservationCommand(userId,reservationProcessId, reason == null || reason.isEmpty() ? null : reason);
+    }
+
+    public CancelReservationResponse toCancelResponse(ReservationProcess process){
+        return new CancelReservationResponse(process.reservationProcessId(),process.reservationId(),process.status().name());
+    }
 }

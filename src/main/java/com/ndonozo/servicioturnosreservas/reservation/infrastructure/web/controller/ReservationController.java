@@ -105,4 +105,24 @@ public class ReservationController {
     public ReservationPageResponse list(@AuthenticationPrincipal Jwt jwt, @Valid @ParameterObject ReservationListRequest request) {
         return mapper.toResponse(reservationService.listMyReservations(mapper.toQuery(userId(jwt), request)));
     }
+
+
+    @Operation(summary = "Cancela una reserva confirmada",
+            description = "Cancela una reserva propia que está confirmada. El cuerpo y el motivo son opcionales. Es idempotente: "
+                    + "si ya estaba cancelada, responde igual. Solo se pueden cancelar las reservas confirmadas. No se "
+                    + "reintenta solo: ante un 503 el usuario repite.")
+    @ApiResponse(responseCode = "200", description = "Reserva cancelada (o ya lo estaba); el proceso queda en CANCELLED")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos (VALIDATION_ERROR, MALFORMED_REQUEST)")
+    @ApiResponse(responseCode = "401", description = "Token ausente, inválido o vencido (UNAUTHENTICATED)")
+    @ApiResponse(responseCode = "404", description = "La reserva no existe o no es del usuario (RESERVATION_NOT_FOUND)")
+    @ApiResponse(responseCode = "409", description = "La reserva no está confirmada (INVALID_RESERVATION_STATE) o cambió mientras "
+            + "se procesaba (CONCURRENT_UPDATE)")
+    @ApiResponse(responseCode = "502", description = "Error de integración con la cátedra (CATEDRA_ERROR)")
+    @ApiResponse(responseCode = "503", description = "La cátedra no está disponible (CATEDRA_UNAVAILABLE)")
+    @PostMapping("/reservations/{reservationProcessId}/cancel")
+    public CancelReservationResponse cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable String reservationProcessId,
+                                            @Valid @RequestBody(required = false) CancelReservationRequest request) {
+        return mapper.toCancelResponse(reservationService.cancelReservation(
+                mapper.toCommand(userId(jwt), reservationProcessId, request)));
+    }
 }
