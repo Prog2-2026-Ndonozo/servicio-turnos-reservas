@@ -228,6 +228,35 @@ class JpaReservationProcessRepositoryAdapterPostgresTest {
     }
 
     @Test
+    void findOwnedProcessIds_devuelve_solo_los_procesos_del_usuario_que_existen() {
+        long otro = jdbc.queryForObject("""
+                INSERT INTO app_user (login, password_hash, email, lang_key)
+                VALUES ('beto', repeat('x', 60), 'beto@correo.com', 'es') RETURNING id""", Long.class);
+        adapter.save(proceso("process-1", "hold-1"));
+        adapter.save(proceso("process-2", "hold-2"));
+        adapter.save(proceso("process-ajeno", "hold-3").toBuilder().userId(otro).externalPatientId("user-" + otro).build());
+        em.clear();
+
+        assertThat(adapter.findOwnedProcessIds(userId, java.util.List.of("process-1", "process-ajeno", "process-inexistente")))
+                .containsExactly("process-1");
+        assertThat(adapter.findOwnedProcessIds(otro, java.util.List.of("process-1", "process-ajeno")))
+                .containsExactly("process-ajeno");
+    }
+
+    @Test
+    void findOwnedProcessIds_con_una_lista_de_identificadores_grande_devuelve_los_del_usuario() {
+        adapter.save(proceso("process-1", "hold-1"));
+        adapter.save(proceso("process-2", "hold-2"));
+        java.util.List<String> ids = new java.util.ArrayList<>(java.util.List.of("process-1", "process-2"));
+        for (int i = 0; i < 100; i++) {
+            ids.add("process-otro-" + i);
+        }
+        em.clear();
+
+        assertThat(adapter.findOwnedProcessIds(userId, ids)).containsExactlyInAnyOrder("process-1", "process-2");
+    }
+
+    @Test
     void un_evento_se_registra_una_sola_vez() {
         assertThat(processedEvents.markProcessed("evt-1", FECHA)).isTrue();
         assertThat(processedEvents.markProcessed("evt-1", FECHA.plusSeconds(9))).isFalse();

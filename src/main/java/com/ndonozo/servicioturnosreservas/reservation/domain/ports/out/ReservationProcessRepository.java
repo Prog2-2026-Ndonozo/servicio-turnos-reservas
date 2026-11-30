@@ -2,7 +2,9 @@ package com.ndonozo.servicioturnosreservas.reservation.domain.ports.out;
 
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.ReservationProcess;
 
+import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 
 public interface ReservationProcessRepository {
     /** Falla con ReservationConflictException si otro escritor guardó el proceso desde que se leyó. */
@@ -13,4 +15,6 @@ public interface ReservationProcessRepository {
 
     /** Solo devuelve el proceso si es del usuario: la propiedad por usuario se aplica acá (E §9). */
     Optional<ReservationProcess> findByReservationProcessIdAndUserId(String reservationProcessId, long userId);
+
+    Set<String> findOwnedProcessIds(long userId, Collection<String> reservationProcessIds);
 }
