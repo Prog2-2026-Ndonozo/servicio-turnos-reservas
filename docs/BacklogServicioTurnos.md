@@ -101,8 +101,10 @@ JWT técnico) ya no tienen fecha propia: se hacen antes de la entrega, priorizan
 - [x] Tests: caso de uso, cliente contra la cátedra simulada, contrato REST, evento y aislamiento entre usuarios
 
 ### T12 feat: robustez y recuperación `[feature]` (E §8, I §18)
-- [ ] Vencimiento de holds y procesos; recuperar procesos pendientes tras un reinicio reconciliando por REST
-- [ ] Reintentos limitados y observables; no iniciar operaciones si el catálogo no responde
+- [ ] Barrido de procesos vencidos (al arrancar y cada 5 min): reconciliar con la cátedra y pasar a `EXPIRED`, `CONFIRMED` o `FAILED`; si la cátedra no responde, reintentar en el ciclo siguiente (ADR-0014)
+- [ ] Reintentos limitados y observables (resumen por ciclo y `WARN` por discrepancia); un estado final no se toca
+- [ ] No iniciar operaciones si el catálogo no responde: ya resuelto en T7 (503); falta el test que muestre que confirmar, teléfono y cancelar siguen funcionando
+- [ ] Tests: caso de uso, consulta a la base, disparador y contra PostgreSQL con la cátedra simulada
 
 ## Milestone 5 — Seguridad y cierre
 
