@@ -9,7 +9,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
@@ -35,5 +37,10 @@ public class JpaReservationProcessRepositoryAdapter implements ReservationProces
     @Override
     public Optional<ReservationProcess> findByReservationProcessId(String reservationProcessId) {
         return repository.findByReservationProcessId(reservationProcessId).map(mapper::toDomain);
+    }
+
+    @Override
+    public Set<String> findOwnedProcessIds(long userId, Collection<String> reservationProcessIds){
+        return repository.findOwnedProcessIds(userId, reservationProcessIds);
     }
 }
