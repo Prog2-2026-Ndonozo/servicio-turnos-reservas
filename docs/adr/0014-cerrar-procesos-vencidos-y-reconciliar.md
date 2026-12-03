@@ -81,3 +81,12 @@ observar los reintentos sin cambiar el stack.
 - No se agrega Actuator ni métricas; si hiciera falta, se decide aparte.
 - **Sin verificar contra la cátedra real** al escribir este ADR: el comportamiento de `GET /api/appointments` para un
   paciente con muchas reservas (páginas siguientes), que ADR-0012 ya dejó sin probar.
+
+## Verificación manual (2026-11-30)
+Probado a mano con la cátedra real: se creó un hold con `POST /api/reservations` y no se confirmó. Pasados unos 10 minutos
+(el vencimiento del hold más la gracia de 1 minuto y el ciclo del barrido) el proceso quedó en `EXPIRED` en
+`reservation_process`.
+
+No se probó contra la cátedra: la recuperación de un proceso `PHONE_SUBMITTED` cuyo evento se perdió (la cátedra confirmada
+y el proceso sin enterarse), porque no se puede provocar a mano; se cubre con las pruebas con la cátedra simulada. Tampoco
+se probó la lectura de varias páginas de reservas de un mismo paciente.
