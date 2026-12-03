@@ -35,29 +35,30 @@ public class SubmitPhoneUseCaseImpl implements SubmitPhoneUseCase {
     private final PhoneSubmissionPort phonePort;
     private final Clock clock;
 
-    // Sin @Transactional: cada guardado es su propia transacción y la publicación a Kafka queda fuera de ellas (ADR-0011).
+
     @Override
     public SubmitPhoneResult submitPhone(SubmitPhoneCommand command) {
-        // 1. Se normaliza y valida el teléfono en el dominio (quita espacios, guiones y paréntesis; exige 7 a 15 dígitos).
-        //    Si no es válido, parse devuelve vacío y se responde InvalidPhone (400).
+        // 1. Se normaliza y validamos el teléfono en el dominio (quita espacios, guiones y paréntesis; exige 7 a 15 dígitos).
+
+
         // 2. Se busca el proceso filtrando por usuario: solo se encuentra si es del que pide.
         return PhoneNumber.parse(command.phoneNumber())
                 .map(phone -> repository.findByReservationProcessIdAndUserId(command.reservationProcessId(), command.userId())
-                        // Un proceso ajeno se trata igual que uno inexistente: no se revela que existe (E §9).
+
                         .map(process -> submit(process, phone))
                         .orElseGet(SubmitPhoneResult.NotFound::new))
                 .orElseGet(SubmitPhoneResult.InvalidPhone::new);
     }
 
     private SubmitPhoneResult submit(ReservationProcess process, PhoneNumber phone) {
-        // 3. Solo se acepta el teléfono en WAITING_FOR_PHONE. En cualquier otro estado, InvalidState (409).
+        // 3. Comprobamos el estado Solo se acepta el teléfono en WAITING_FOR_PHONE. En cualquier otro estado, InvalidState (409).
         if (process.status() != ReservationStatus.WAITING_FOR_PHONE) {
             return new SubmitPhoneResult.InvalidState();
         }
         Instant now = Instant.now(clock);
         // 4. Vencimiento local: si ya pasó expiresAt, el proceso se cierra como EXPIRED.
         if (!now.isBefore(process.expiresAt())) {
-            // Un hold vencido no recibe teléfono: se cierra sin publicar nada (I §18.3).
+            // Un hold vencido no recibe teléfono: se cierra sin publicar nada
             repository.save(process.transitionTo(ReservationStatus.EXPIRED, now));
             return new SubmitPhoneResult.HoldExpired();
         }

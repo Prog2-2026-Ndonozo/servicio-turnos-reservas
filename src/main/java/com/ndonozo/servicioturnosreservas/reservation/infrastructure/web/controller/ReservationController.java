@@ -37,6 +37,9 @@ public class ReservationController {
     @ApiResponse(responseCode = "502", description = "Error de integración con el catálogo o la cátedra (CATALOG_ERROR, CATEDRA_ERROR)")
     @ApiResponse(responseCode = "503", description = "El catálogo o la cátedra no están disponibles (CATALOG_UNAVAILABLE, CATEDRA_UNAVAILABLE)")
     @PostMapping("/reservations")
+
+
+
     @ResponseStatus(HttpStatus.CREATED)
     public ReservationResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateReservationRequest request) {
         return mapper.toResponse(reservationService.createReservation(mapper.toCommand(userId(jwt), request)));
@@ -55,6 +58,9 @@ public class ReservationController {
     @ApiResponse(responseCode = "502", description = "Error de integración con la cátedra (CATEDRA_ERROR)")
     @ApiResponse(responseCode = "503", description = "La cátedra no está disponible (CATEDRA_UNAVAILABLE)")
     @PostMapping("/reservations/{reservationProcessId}/confirm")
+
+
+
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ReservationResponse confirm(@AuthenticationPrincipal Jwt jwt, @PathVariable String reservationProcessId,
                                        @Valid @RequestBody ConfirmReservationRequest request) {
@@ -76,6 +82,9 @@ public class ReservationController {
             + "cátedra todavía no lo pidió (INVALID_RESERVATION_STATE) o cambió mientras se procesaba (CONCURRENT_UPDATE)")
     @ApiResponse(responseCode = "503", description = "No se pudo enviar el teléfono a la cátedra (CATEDRA_UNAVAILABLE)")
     @PostMapping("/reservations/{reservationProcessId}/phone")
+
+
+
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ReservationResponse submitPhone(@AuthenticationPrincipal Jwt jwt, @PathVariable String reservationProcessId,
                                            @Valid @RequestBody SubmitPhoneRequest request) {
@@ -102,6 +111,8 @@ public class ReservationController {
     @ApiResponse(responseCode = "502", description = "Error de integración con la cátedra (CATEDRA_ERROR)")
     @ApiResponse(responseCode = "503", description = "La cátedra no está disponible (CATEDRA_UNAVAILABLE)")
     @GetMapping("/reservations")
+
+
     public ReservationPageResponse list(@AuthenticationPrincipal Jwt jwt, @Valid @ParameterObject ReservationListRequest request) {
         return mapper.toResponse(reservationService.listMyReservations(mapper.toQuery(userId(jwt), request)));
     }
@@ -120,6 +131,9 @@ public class ReservationController {
     @ApiResponse(responseCode = "502", description = "Error de integración con la cátedra (CATEDRA_ERROR)")
     @ApiResponse(responseCode = "503", description = "La cátedra no está disponible (CATEDRA_UNAVAILABLE)")
     @PostMapping("/reservations/{reservationProcessId}/cancel")
+
+
+
     public CancelReservationResponse cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable String reservationProcessId,
                                             @Valid @RequestBody(required = false) CancelReservationRequest request) {
         return mapper.toCancelResponse(reservationService.cancelReservation(

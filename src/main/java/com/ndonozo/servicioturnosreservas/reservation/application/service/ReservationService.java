@@ -88,6 +88,7 @@ public class ReservationService {
     }
 
     /** Lo llama el listener de Kafka, que no es HTTP: devuelve el resultado para que lo registre en el log. */
+    // handlePhoneRequested recibe el pedido de telefono de la catedra
     public PhoneRequestResult handlePhoneRequested(PhoneRequestedEvent event) {
         return handlePhoneRequested.handlePhoneRequested(event);
     }

@@ -28,7 +28,7 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class HandlePhoneRequestedUseCaseImpl implements HandlePhoneRequestedUseCase {
 
-    // Puerto de salida: registro de eventId ya procesados (tabla processed_event). Da la idempotencia.
+    // Puerto de salida: registro de eventId ya procesados (tabla processed_event).
     private final ProcessedEventRepository processedEvents;
     // Puerto de salida: lectura y guardado de procesos de reserva.
     private final ReservationProcessRepository repository;
@@ -37,7 +37,7 @@ public class HandlePhoneRequestedUseCaseImpl implements HandlePhoneRequestedUseC
 
     /**
      * Todo en una transacción: si guardar falla (por ejemplo, un choque de versión), el eventId tampoco queda registrado
-     * y el reintento de Spring Kafka vuelve a intentar con el estado anterior intacto (ADR-0010).
+     * y el reintento de Spring Kafka vuelve a intentar con el estado anterior intacto
      */
     @Override
     @Transactional

@@ -25,7 +25,7 @@ public class CreateReservationUseCaseImpl implements CreateReservationUseCase {
 
     @Override
     public CreateReservationResult createReservation(CreateReservationCommand command) {
-        // Antes de pedir nada a la cátedra se valida el turno con datos vigentes del catálogo (E §4.2, E §8).
+        // Antes de pedir nada a la cátedra se valida el turno con datos vigentes del catálogo
         return switch (slotChecker.checkSlot(command.professionalId(), command.date(), command.startTime())) {
             case SlotCheckResult.Reservable reservable -> requestHold(command);
             case SlotCheckResult.InvalidSlot invalid -> new CreateReservationResult.InvalidSlot();
