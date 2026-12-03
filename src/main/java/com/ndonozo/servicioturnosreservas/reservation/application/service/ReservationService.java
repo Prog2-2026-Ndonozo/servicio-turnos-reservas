@@ -27,6 +27,7 @@ public class ReservationService {
     private final HandleAppointmentResultUseCase handleAppointmentResult;
     private final ListMyReservationsUseCase listMyReservations;
     private final CancelReservationUseCase cancelReservation;
+    private final GetReservationStatusUseCase getReservationStatus;
 
     public ReservationProcess createReservation(CreateReservationCommand command) {
         return switch (createReservation.createReservation(command)) {
@@ -84,6 +85,15 @@ public class ReservationService {
             case CancelReservationResult.Cancelled cancelled -> cancelled.process();
             case CancelReservationResult.NotFound notfound -> throw new ReservationNotFoundException("No existe la reserva " + command.reservationProcessId() );
             case CancelReservationResult.InvalidState invalidState -> throw new InvalidReservationStateException("Solo se puede cancelar una reserva confirmada");
+        };
+    }
+
+
+
+    public ReservationProcess getReservationStatus(ReservationStatusQuery query){
+        return switch (getReservationStatus.getReservationStatus(query)){
+            case ReservationStatusResult.Found found -> found.process();
+            case ReservationStatusResult.NotFound notFound-> throw new ReservationNotFoundException("No existe la reserva " + query.reservationProcessId());
         };
     }
 

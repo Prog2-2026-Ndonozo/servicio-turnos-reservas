@@ -25,6 +25,13 @@ public record ReservationProcess(
         Long reservationId,
         String rejectionReason
 ) {
+
+    // El motivo del ultimo rechazo del telefono, solo mientras el proceso lo espera de nuevo; tras renviarlo no aplica
+    public String activeRejectionReason(){
+        return status == ReservationStatus.WAITING_FOR_PHONE ? rejectionReason: null;
+    }
+
+
     /** Devuelve el proceso en el estado nuevo, o falla si la máquina de estados no lo permite. */
     public ReservationProcess transitionTo(ReservationStatus target, Instant now) {
         if (!status.canTransitionTo(target)) {

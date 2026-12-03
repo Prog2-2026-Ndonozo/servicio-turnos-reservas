@@ -24,6 +24,15 @@ public class ReservationDtoMapper {
         return new ReservationResponse(process.reservationProcessId(), process.status().name(), process.expiresAt());
     }
 
+    public ReservationStatusQuery toStatusQuery(long userId, String reservationProcessId){
+        return new ReservationStatusQuery(userId, reservationProcessId);
+    }
+
+    public ReservationStatusResponse toStatusResponse(ReservationProcess process){
+        return new ReservationStatusResponse(process.reservationProcessId(),process.status().name(),process.expiresAt()
+        ,process.activeRejectionReason(),process.reservationId());
+    }
+
     public ListReservationQuery toQuery(long userId, ReservationListRequest request) {
         return new ListReservationQuery(userId, request.status(), request.page(), request.size());
     }
