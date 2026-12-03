@@ -101,10 +101,18 @@ JWT técnico) ya no tienen fecha propia: se hacen antes de la entrega, priorizan
 - [x] Tests: caso de uso, cliente contra la cátedra simulada, contrato REST, evento y aislamiento entre usuarios
 
 ### T12 feat: robustez y recuperación `[feature]` (E §8, I §18)
-- [ ] Barrido de procesos vencidos (al arrancar y cada 5 min): reconciliar con la cátedra y pasar a `EXPIRED`, `CONFIRMED` o `FAILED`; si la cátedra no responde, reintentar en el ciclo siguiente (ADR-0014)
-- [ ] Reintentos limitados y observables (resumen por ciclo y `WARN` por discrepancia); un estado final no se toca
-- [ ] No iniciar operaciones si el catálogo no responde: ya resuelto en T7 (503); falta el test que muestre que confirmar, teléfono y cancelar siguen funcionando
-- [ ] Tests: caso de uso, consulta a la base, disparador y contra PostgreSQL con la cátedra simulada
+- [x] Barrido de procesos vencidos (al arrancar y cada 5 min): reconciliar con la cátedra y pasar a `EXPIRED`, `CONFIRMED` o `FAILED`; si la cátedra no responde, reintentar en el ciclo siguiente (ADR-0014)
+- [x] Reintentos limitados y observables (resumen por ciclo y `WARN` por discrepancia); un estado final no se toca
+- [x] No iniciar operaciones si el catálogo no responde: ya resuelto en T7 (503); confirmar y cancelar no consultan el catálogo y siguen funcionando con él caído (test de punta a punta); solo crear el hold lo necesita
+- [x] Tests: caso de uso, consulta a la base, disparador y contra PostgreSQL con la cátedra simulada
+
+### T12.2 feat: avisar al usuario cuando la cátedra rechaza el teléfono `[feature]` (I §15.7, I §18.4)
+Limitación detectada tras T12: al rechazarse el teléfono, el proceso vuelve a `WAITING_FOR_PHONE` y guarda `rejection_reason`, pero ningún endpoint lo expone. `GET /api/reservations` muestra `PHONE_PENDING` antes y después del rechazo y no hay canal de aviso hacia la app: si el usuario no reintenta, el hold vence en silencio.
+- [ ] `GET /api/reservations/{reservationProcessId}`: devuelve `status`, `expiresAt` y, si hubo rechazo, el motivo; `404 RESERVATION_NOT_FOUND` si el proceso no es del usuario (ADR nuevo)
+- [ ] Decidir si el motivo se expone tal cual o con un código estable (sin texto interno de la cátedra)
+- [ ] Contrato hacia KMP: la app consulta el proceso cada pocos segundos tras enviar el teléfono (polling acotado); sin push ni tiempo real (fuera de alcance)
+- [ ] Tests: caso de uso, contrato REST, aislamiento entre usuarios y rechazo visible con posibilidad de reintento
+- [ ] Mientras no esté hecho, documentar la limitación (T14)
 
 ## Milestone 5 — Seguridad y cierre
 

@@ -68,4 +68,12 @@ class ReservationStatusTest {
             assertThat(estado.canTransitionTo(estado)).as(estado.name()).isFalse();
         }
     }
+
+    @Test
+    void solo_estan_abiertos_los_estados_que_esperan_algo_y_vencen() {
+        assertThat(EnumSet.allOf(ReservationStatus.class).stream().filter(ReservationStatus::isOpen))
+                .containsExactlyInAnyOrder(HELD, WAITING_FOR_PHONE, PHONE_SUBMITTED);
+        // una reserva confirmada puede cancelarse, pero no vence: no es un proceso abierto
+        assertThat(CONFIRMED.isOpen()).isFalse();
+    }
 }

@@ -271,4 +271,37 @@ class JpaReservationProcessRepositoryAdapterPostgresTest {
     void la_base_rechaza_un_eventId_vacio() {
         assertThatThrownBy(() -> processedEvents.markProcessed("  ", FECHA)).isInstanceOf(DataIntegrityViolationException.class);
     }
+
+    private ReservationProcess abierto(String processId, ReservationStatus estado, Instant vence) {
+        return adapter.save(proceso(processId, "hold-" + processId).toBuilder().status(estado).expiresAt(vence).build());
+    }
+
+    @Test
+    void findOpenExpiredBefore_devuelve_solo_los_abiertos_vencidos_del_mas_viejo_al_mas_nuevo() {
+        Instant corte = FECHA;
+        abierto("reciente", ReservationStatus.HELD, corte.minusSeconds(10));
+        abierto("viejo", ReservationStatus.PHONE_SUBMITTED, corte.minusSeconds(500));
+        abierto("espera", ReservationStatus.WAITING_FOR_PHONE, corte.minusSeconds(100));
+        abierto("vigente", ReservationStatus.HELD, corte.plusSeconds(60));
+        abierto("justo-en-el-corte", ReservationStatus.HELD, corte);
+        for (ReservationStatus final_ : new ReservationStatus[]{ReservationStatus.CONFIRMED, ReservationStatus.CANCELLED,
+                ReservationStatus.EXPIRED, ReservationStatus.FAILED}) {
+            abierto("final-" + final_, final_, corte.minusSeconds(1000));
+        }
+        em.clear();
+
+        assertThat(adapter.findOpenExpiredBefore(corte, 10)).extracting(ReservationProcess::reservationProcessId)
+                .containsExactly("viejo", "espera", "reciente");
+    }
+
+    @Test
+    void findOpenExpiredBefore_respeta_el_tope() {
+        abierto("a", ReservationStatus.HELD, FECHA.minusSeconds(300));
+        abierto("b", ReservationStatus.HELD, FECHA.minusSeconds(200));
+        abierto("c", ReservationStatus.HELD, FECHA.minusSeconds(100));
+        em.clear();
+
+        assertThat(adapter.findOpenExpiredBefore(FECHA, 2)).extracting(ReservationProcess::reservationProcessId)
+                .containsExactly("a", "b");
+    }
 }

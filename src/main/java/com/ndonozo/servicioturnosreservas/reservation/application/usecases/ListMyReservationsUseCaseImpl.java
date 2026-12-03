@@ -30,7 +30,7 @@ public class ListMyReservationsUseCaseImpl  implements ListMyReservationsUseCase
         if(page.items().isEmpty()){
             return page;
         }
-        // el id de usaurio se reutiliza si se recrea la base: la catedra puede conservar reservas de otro "user-<id>" anterior
+        // el id de usuario se reutiliza si se recrea la base: la catedra puede conservar reservas de otro "user-<id>" anterior
         // La propiedad tambien la decide esta base: solo quedan los proceso que existen aca para este usuario
 
         Set<String> owned = repository.findOwnedProcessIds(query.userId(),

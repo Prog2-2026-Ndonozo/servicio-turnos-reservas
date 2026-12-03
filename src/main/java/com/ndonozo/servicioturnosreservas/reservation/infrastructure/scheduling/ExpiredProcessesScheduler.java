@@ -24,12 +24,12 @@ public class ExpiredProcessesScheduler {
     @EventListener(ApplicationReadyEvent.class)
     public void atStartup() {
         run("arranque");
-    }
+    }           // Cubrimos los procesos pendientes con el reinicio al arrancar
 
     @Scheduled(initialDelayString = "${app.reconciliation.interval:PT5M}", fixedDelayString = "${app.reconciliation.interval:PT5M}")
     public void periodically() {
         run("periódico");
-    }
+    }          // barrido cada 5 minutos
 
     // Un fallo inesperado no puede frenar los ciclos siguientes.
     private void run(String origin) {

@@ -13,20 +13,21 @@ public final class SlotCalculator {
 
     public static List<AvailabilitySlot> freeSlots(List<WeeklySchedule> schedules, Collection<Occupancy> occupancies,
                                                    LocalDate from, LocalDate to, LocalDateTime now) {
-        Set<LocalDateTime> taken = occupancies.stream()
-                .map(occupancy -> occupancy.date().atTime(occupancy.startTime()))
-                .collect(Collectors.toSet());
+        Set<LocalDateTime> taken = occupancies.stream() // recorre las ocupaciones una por una
+                .map(occupancy -> occupancy.date().atTime(occupancy.startTime())) // Transforma la ocupacion en un solo valor
+                .collect(Collectors.toSet()); // los junta en un set
         // Se indexa por el inicio: dos horarios que generan el mismo turno lo ofrecen una sola vez y el orden es el cronológico.
-        Map<LocalDateTime, AvailabilitySlot> free = new TreeMap<>();
-        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-            for (WeeklySchedule schedule : schedules) {
-                if (schedule.isEnabled() && schedule.getDayOfWeek() == date.getDayOfWeek()) {
+        Map<LocalDateTime, AvailabilitySlot> free = new TreeMap<>();   // mapa de turnos libres
+        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) { // primer for avanza dia por dia
+            for (WeeklySchedule schedule : schedules) {                 // va probando cada dia de la plantilla contra ese dia
+                if (schedule.isEnabled() && schedule.getDayOfWeek() == date.getDayOfWeek()) { // comparamos si el dia de la semana coincide con la fecha
                     addSlots(free, schedule, date, taken, now);
                 }
             }
         }
         return List.copyOf(free.values());
     }
+
 
     private static void addSlots(Map<LocalDateTime, AvailabilitySlot> free, WeeklySchedule schedule, LocalDate date,
                                  Set<LocalDateTime> taken, LocalDateTime now) {
