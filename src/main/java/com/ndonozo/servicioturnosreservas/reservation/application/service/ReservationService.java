@@ -22,9 +22,9 @@ public class ReservationService {
 
     private final CreateReservationUseCase createReservation;
     private final ConfirmReservationUseCase confirmReservation;
-    private final HandlePhoneRequestedUseCase handlePhoneRequested;
+    private final HandlePhoneRequestedUseCase handlePhoneRequested; // recibe el pedido de telefono de la catedra, deja el proceso en waiting
     private final SubmitPhoneUseCase submitPhone;
-    private final HandleAppointmentResultUseCase handleAppointmentResult;
+    private final HandleAppointmentResultUseCase handleAppointmentResult; // procesamos los estados finales que la catedra publica por kafka, lo llama el listener
     private final ListMyReservationsUseCase listMyReservations;
     private final CancelReservationUseCase cancelReservation;
     private final GetReservationStatusUseCase getReservationStatus;
@@ -112,8 +112,5 @@ public class ReservationService {
     public AppointmentPage listMyReservations(ListReservationQuery query) {
         return listMyReservations.listMyReservations(query);
     }
-
-
-
 
 }

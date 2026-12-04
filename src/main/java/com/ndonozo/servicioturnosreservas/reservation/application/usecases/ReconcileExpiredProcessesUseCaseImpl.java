@@ -27,7 +27,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Cierra los procesos que siguen abiertos después de su vencimiento (E §8, I §18.3 y §18.4; ADR-0014).
+ * Cierra los procesos que siguen abiertos después de su vencimiento
  * <p>
  * Antes de decidir le pregunta a la cátedra, porque un evento perdido pudo dejar sin enterarse a un proceso que ella ya
  * confirmó. Un solo intento por ciclo: si la cátedra no responde, el ciclo siguiente reintenta. No abre una transacción
