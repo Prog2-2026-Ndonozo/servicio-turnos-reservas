@@ -25,7 +25,10 @@ import com.ndonozo.servicioturnosreservas.reservation.domain.model.PhoneRequeste
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.ReservationProcess;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneCommand;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.SubmitPhoneResult;
+import com.ndonozo.servicioturnosreservas.reservation.domain.model.ReservationStatusQuery;
+import com.ndonozo.servicioturnosreservas.reservation.domain.model.ReservationStatusResult;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.CancelReservationUseCase;
+import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.GetReservationStatusUseCase;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.ConfirmReservationUseCase;
 import com.ndonozo.servicioturnosreservas.reservation.domain.ports.in.CreateReservationUseCase;
 import com.ndonozo.servicioturnosreservas.reservation.domain.model.AppointmentPage;
@@ -79,9 +82,12 @@ class ReservationServiceTest {
     @Mock
     private CancelReservationUseCase cancelUseCase;
 
+    @Mock
+    private GetReservationStatusUseCase statusUseCase;
+
     private ReservationService service() {
         return new ReservationService(useCase, confirmUseCase, phoneUseCase, submitPhoneUseCase, resultUseCase,
-                listUseCase, cancelUseCase);
+                listUseCase, cancelUseCase, statusUseCase);
     }
 
     @Test
@@ -186,6 +192,23 @@ class ReservationServiceTest {
 
         assertThatThrownBy(() -> service().cancelReservation(CANCELAR)).isInstanceOf(ReservationNotFoundException.class);
         assertThatThrownBy(() -> service().cancelReservation(CANCELAR)).isInstanceOf(InvalidReservationStateException.class);
+    }
+
+    private static final ReservationStatusQuery CONSULTA = new ReservationStatusQuery(7, "process-1");
+
+    @Test
+    void consultar_el_estado_devuelve_el_proceso() {
+        ReservationProcess proceso = ReservationProcess.builder().reservationProcessId("process-1").build();
+        when(statusUseCase.getReservationStatus(CONSULTA)).thenReturn(new ReservationStatusResult.Found(proceso));
+
+        assertThat(service().getReservationStatus(CONSULTA)).isSameAs(proceso);
+    }
+
+    @Test
+    void consultar_el_estado_de_un_proceso_ajeno_o_inexistente_es_ReservationNotFound() {
+        when(statusUseCase.getReservationStatus(CONSULTA)).thenReturn(new ReservationStatusResult.NotFound());
+
+        assertThatThrownBy(() -> service().getReservationStatus(CONSULTA)).isInstanceOf(ReservationNotFoundException.class);
     }
 
     @Test
