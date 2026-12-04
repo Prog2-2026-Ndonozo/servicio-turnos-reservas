@@ -40,9 +40,27 @@ public class ReservationController {
 
 
 
+
+
+
+
     @ResponseStatus(HttpStatus.CREATED)
     public ReservationResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateReservationRequest request) {
         return mapper.toResponse(reservationService.createReservation(mapper.toCommand(userId(jwt), request)));
+    }
+
+
+
+    @Operation(summary = "Consulta el estado de una reserva propia",
+            description = "Devuelve el estado local del proceso, hasta cuándo vale y, si la cátedra rechazó el teléfono, el motivo "
+                    + "(rejectionReason con el proceso en WAITING_FOR_PHONE): la app debe pedir otro teléfono. Se consulta cada pocos "
+                    + "segundos tras enviar el teléfono. Solo lee la base local, sin llamar a la cátedra.")
+    @ApiResponse(responseCode = "200", description = "Estado actual del proceso")
+    @ApiResponse(responseCode = "401", description = "Token ausente, inválido o vencido (UNAUTHENTICATED)")
+    @ApiResponse(responseCode = "404", description = "La reserva no existe o no es del usuario (RESERVATION_NOT_FOUND)")
+    @GetMapping("/reservations/{reservationProcessId}")
+    public ReservationStatusResponse status(@AuthenticationPrincipal Jwt jwt, @PathVariable String reservationProcessId) {
+        return mapper.toStatusResponse(reservationService.getReservationStatus(mapper.toStatusQuery(userId(jwt), reservationProcessId)));
     }
 
     @Operation(summary = "Confirma el turno retenido",

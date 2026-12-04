@@ -108,11 +108,11 @@ JWT técnico) ya no tienen fecha propia: se hacen antes de la entrega, priorizan
 
 ### T12.2 feat: avisar al usuario cuando la cátedra rechaza el teléfono `[feature]` (I §15.7, I §18.4)
 Limitación detectada tras T12: al rechazarse el teléfono, el proceso vuelve a `WAITING_FOR_PHONE` y guarda `rejection_reason`, pero ningún endpoint lo expone. `GET /api/reservations` muestra `PHONE_PENDING` antes y después del rechazo y no hay canal de aviso hacia la app: si el usuario no reintenta, el hold vence en silencio.
-- [ ] `GET /api/reservations/{reservationProcessId}`: devuelve `status`, `expiresAt` y, si hubo rechazo, el motivo; `404 RESERVATION_NOT_FOUND` si el proceso no es del usuario (ADR nuevo)
-- [ ] Decidir si el motivo se expone tal cual o con un código estable (sin texto interno de la cátedra)
-- [ ] Contrato hacia KMP: la app consulta el proceso cada pocos segundos tras enviar el teléfono (polling acotado); sin push ni tiempo real (fuera de alcance)
-- [ ] Tests: caso de uso, contrato REST, aislamiento entre usuarios y rechazo visible con posibilidad de reintento
-- [ ] Mientras no esté hecho, documentar la limitación (T14)
+- [x] `GET /api/reservations/{reservationProcessId}`: devuelve `status`, `expiresAt` y, si hubo rechazo, el motivo; `404 RESERVATION_NOT_FOUND` si el proceso no es del usuario (ADR-0015)
+- [x] El motivo se expone como el código de la cátedra y solo con el proceso en `WAITING_FOR_PHONE` (ADR-0015)
+- [x] Contrato hacia KMP: la app consulta el proceso cada pocos segundos tras enviar el teléfono (polling acotado); sin push ni tiempo real (fuera de alcance)
+- [x] Tests: caso de uso, contrato REST, aislamiento entre usuarios y rechazo visible con posibilidad de reintento
+- [x] Limitación resuelta; queda describir el polling en el contrato hacia KMP (T14)
 
 ## Milestone 5 — Seguridad y cierre
 

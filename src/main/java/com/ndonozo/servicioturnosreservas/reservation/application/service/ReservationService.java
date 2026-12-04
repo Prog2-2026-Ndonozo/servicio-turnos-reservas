@@ -22,11 +22,12 @@ public class ReservationService {
 
     private final CreateReservationUseCase createReservation;
     private final ConfirmReservationUseCase confirmReservation;
-    private final HandlePhoneRequestedUseCase handlePhoneRequested;
+    private final HandlePhoneRequestedUseCase handlePhoneRequested; // recibe el pedido de telefono de la catedra, deja el proceso en waiting
     private final SubmitPhoneUseCase submitPhone;
-    private final HandleAppointmentResultUseCase handleAppointmentResult;
+    private final HandleAppointmentResultUseCase handleAppointmentResult; // procesamos los estados finales que la catedra publica por kafka, lo llama el listener
     private final ListMyReservationsUseCase listMyReservations;
     private final CancelReservationUseCase cancelReservation;
+    private final GetReservationStatusUseCase getReservationStatus;
 
     public ReservationProcess createReservation(CreateReservationCommand command) {
         return switch (createReservation.createReservation(command)) {
@@ -87,6 +88,15 @@ public class ReservationService {
         };
     }
 
+
+
+    public ReservationProcess getReservationStatus(ReservationStatusQuery query){
+        return switch (getReservationStatus.getReservationStatus(query)){
+            case ReservationStatusResult.Found found -> found.process();
+            case ReservationStatusResult.NotFound notFound-> throw new ReservationNotFoundException("No existe la reserva " + query.reservationProcessId());
+        };
+    }
+
     /** Lo llama el listener de Kafka, que no es HTTP: devuelve el resultado para que lo registre en el log. */
     // handlePhoneRequested recibe el pedido de telefono de la catedra
     public PhoneRequestResult handlePhoneRequested(PhoneRequestedEvent event) {
@@ -102,8 +112,5 @@ public class ReservationService {
     public AppointmentPage listMyReservations(ListReservationQuery query) {
         return listMyReservations.listMyReservations(query);
     }
-
-
-
 
 }
